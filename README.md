@@ -8,7 +8,7 @@ topic, and browse what everyone has posted.
 ![Hilarity HQ home page](docs/preview.webp)
 
 ## What's inside
-- **Next.js 13 with server-side rendering.** The feed and each video page load their data in `getServerSideProps`
+- **Next.js 16 with server-side rendering.** The feed and each video page load their data in `getServerSideProps`
   through the app's own API routes (`/api/post`, `/api/post/[videoId]`).
 - **Google sign-in** with `@react-oauth/google`. `/api/auth` checks the credential with Google's
   public keys, saves the user to Sanity and starts a session in an HttpOnly cookie.
@@ -20,7 +20,7 @@ topic, and browse what everyone has posted.
 - **UI.** Material UI 5 with a custom theme: topic links in the sidebar, profile pages and video detail pages.
 
 ## Stack
-Next.js 13 · React 18 · TypeScript · Redux Toolkit · redux-persist · Material UI 5 · Sanity 3 · Google OAuth
+Next.js 16 · React 18 · TypeScript · Redux Toolkit · redux-persist · Material UI 5 · Sanity 3 · Google OAuth
 
 ## Run locally
 ```bash

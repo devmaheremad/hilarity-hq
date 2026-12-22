@@ -1,4 +1,4 @@
-// import { Open_Sans } from "@next/font/google";
+// import { Open_Sans } from "next/font/google";
 import { createTheme, responsiveFontSizes } from "@mui/material/styles";
 import { red, grey } from "@mui/material/colors";
 
