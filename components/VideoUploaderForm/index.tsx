@@ -1,6 +1,6 @@
-import { setVideoAsset } from "@/store/features/uploader";
+import { setUploadError, setVideoAsset } from "@/store/features/uploader";
 import { useAppDispatch, useAppSelector } from "@/store/hook";
-import { BASE_URL } from "@/utils";
+import { signOut } from "@/utils";
 import { popularTopics } from "@/utils/constants";
 import {
 	Button,
@@ -26,9 +26,6 @@ const VideoUploaderForm = () => {
 		(state) => state.uploader.postBtnIsDisabled
 	);
 	const videoAsset = useAppSelector((state) => state.uploader.videoAsset);
-	const authUser = useAppSelector(
-		(state) => state.loginCheckerWithUserData.userProfile.authUser
-	);
 
 	const dispatch = useAppDispatch();
 
@@ -37,32 +34,33 @@ const VideoUploaderForm = () => {
 	};
 
 	const handleSubmitPost = async () => {
-		if (videoAsset?._id && cateogry && caption) {
+		if (videoAsset?._id && cateogry && caption.trim()) {
 			setSavingPost(true);
-			const documentPost = {
-				_type: "post",
-				caption,
-				video: {
-					_type: "file",
-					asset: {
-						_type: "refrence",
-						_ref: videoAsset?._id,
-					},
-				},
-				userId: authUser?._id,
-				postedBy: {
-					_type: "postedBy",
-					_ref: authUser?._id,
-				},
-				topic: cateogry,
-			};
-			await fetch(`${BASE_URL}/api/post`, {
+			dispatch(setUploadError(null));
+			const response = await fetch("/api/post", {
 				method: "POST",
-				body: JSON.stringify(documentPost),
+				body: JSON.stringify({
+					caption,
+					topic: cateogry,
+					videoId: videoAsset._id,
+				}),
 				headers: {
 					"Content-Type": "application/json",
 				},
-			});
+			}).catch(() => null);
+
+			if (!response?.ok) {
+				const signedOut = response?.status === 401;
+				dispatch(setUploadError(signedOut ? "signin" : "failed"));
+				setSavingPost(false);
+				// The session ended on the server: show the Google button again.
+				if (signedOut) {
+					dispatch(setVideoAsset(null));
+					signOut();
+				}
+				return;
+			}
+
 			dispatch(setVideoAsset(null));
 			router.push("/");
 		}
