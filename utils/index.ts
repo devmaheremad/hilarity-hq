@@ -1,31 +1,33 @@
-import { DecodedTypes } from "@/@types/decoded.types";
 import { UserPostedToSanity } from "@/@types/userSanity";
 import { addUser } from "@/store/features/authUser";
-import { isLogin } from "@/store/features/loginChecker";
+import { isLogin, setLoginStatus } from "@/store/features/loginChecker";
 import store from "@/store/store";
-import jwt_decode from "jwt-decode";
 export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 export const createOrGetUser = async (response: any) => {
-	const decoded: DecodedTypes = jwt_decode(response.credential);
-
-	const { sub, name, picture } = decoded;
-
-	const user: UserPostedToSanity = {
-		_id: sub,
-		_type: "user",
-		userName: name,
-		image: picture,
-	};
-
-	store.dispatch(addUser(user));
-	store.dispatch(isLogin(true));
-
-	await fetch(`${BASE_URL}/api/auth`, {
+	// The server checks the credential with Google and answers with the user.
+	const result = await fetch("/api/auth", {
 		method: "POST",
-		body: JSON.stringify(user),
+		body: JSON.stringify({ credential: response.credential }),
 		headers: {
 			"Content-Type": "application/json",
 		},
 	});
+
+	if (!result.ok) {
+		console.log("Login Failed");
+		return;
+	}
+
+	const user: UserPostedToSanity = await result.json();
+
+	store.dispatch(addUser(user));
+	store.dispatch(isLogin(true));
+};
+
+export const signOut = async () => {
+	store.dispatch(setLoginStatus(false));
+	store.dispatch(addUser(null));
+
+	await fetch("/api/auth", { method: "DELETE" });
 };

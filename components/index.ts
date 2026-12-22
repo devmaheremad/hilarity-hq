@@ -13,6 +13,7 @@ export { default as VideoUploaderForm } from "./VideoUploaderForm";
 export { default as WaitingToUpload } from "./WaitingToUpload";
 export { default as VideoInputFile } from "./VideoInputFile";
 export { default as WrongTypeVideo } from "./WrongTypeVideo";
+export { default as UploadErrorMessage } from "./UploadErrorMessage";
 export { default as ShowVideoWithDeleteOption } from "./ShowVideoWithDeleteOption";
 export { default as Headhtml } from "./HeadHTML";
 export { default as NotAcceptedVideo } from "./NotAcceptedVideo";

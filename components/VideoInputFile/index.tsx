@@ -3,41 +3,52 @@ import { useAppDispatch } from "@/store/hook";
 import {
 	setIsLoading,
 	setPostBtnIsDisabled,
+	setUploadError,
 	setVideoAsset,
 	setWrongType,
 } from "@/store/features/uploader";
-import { client } from "@/utils/client";
+import { signOut } from "@/utils";
+import { UploadError, uploadVideo } from "@/utils/uploadVideo";
+import { isVideoMimeType, MAX_FILE_SIZE } from "@/utils/videoRules";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { VideoToUploadCondtion } from "..";
 
 const VideoInputFile = () => {
-	const MAX_FILE_SIZE = 15000000; // 15 MB in bytes
-
 	const dispatch = useAppDispatch();
 
-	const uploadVideo = async (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (e.target.files !== null) {
-			const selectedFile = e.target.files[0];
-			const fileTypes = ["video/mp4", "video/webm", "video/ogg"];
-			if (
-				fileTypes.includes(selectedFile.type) &&
-				selectedFile.size <= MAX_FILE_SIZE
-			) {
-				dispatch(setIsLoading(true));
-				await client.assets
-					.upload("file", selectedFile, {
-						contentType: selectedFile.type,
-						filename: selectedFile.name,
-					})
-					.then((data) => {
-						dispatch(setIsLoading(false));
-						dispatch(setPostBtnIsDisabled(false));
-						dispatch(setVideoAsset(data));
-					});
-			} else {
-				dispatch(setIsLoading(false));
+	const handleVideoSelected = async (
+		e: React.ChangeEvent<HTMLInputElement>
+	) => {
+		const selectedFile = e.target.files?.[0];
+		if (!selectedFile) return;
+
+		dispatch(setWrongType(false));
+		dispatch(setUploadError(null));
+
+		if (
+			!isVideoMimeType(selectedFile.type) ||
+			selectedFile.size > MAX_FILE_SIZE
+		) {
+			dispatch(setWrongType(true));
+			return;
+		}
+
+		dispatch(setIsLoading(true));
+		try {
+			const video = await uploadVideo(selectedFile);
+			dispatch(setPostBtnIsDisabled(false));
+			dispatch(setVideoAsset(video));
+		} catch (error) {
+			const problem = error instanceof UploadError ? error.problem : "failed";
+			if (problem === "type") {
 				dispatch(setWrongType(true));
+			} else {
+				dispatch(setUploadError(problem));
 			}
+			// The session ended on the server: show the Google button again.
+			if (problem === "signin") signOut();
+		} finally {
+			dispatch(setIsLoading(false));
 		}
 	};
 
@@ -70,7 +81,7 @@ const VideoInputFile = () => {
 					hidden
 					type="file"
 					name="video-uploaded"
-					onChange={uploadVideo}
+					onChange={handleVideoSelected}
 				/>
 			</IconButton>
 		</>

@@ -10,10 +10,11 @@ topic, and browse what everyone has posted.
 ## What's inside
 - **Next.js 13 with server-side rendering.** The feed and each video page load their data in `getServerSideProps`
   through the app's own API routes (`/api/post`, `/api/post/[videoId]`).
-- **Google sign-in** with `@react-oauth/google`. The token is decoded on the client and the user is saved to Sanity
-  through `/api/auth`.
-- **Video upload.** MP4, WebM and Ogg only (other file types are rejected with a message), stored in Sanity with a
-  caption and a topic.
+- **Google sign-in** with `@react-oauth/google`. `/api/auth` checks the credential with Google's
+  public keys, saves the user to Sanity and starts a session in an HttpOnly cookie.
+- **Video upload.** MP4, WebM and Ogg only, up to 15 MB, for signed-in users. The browser sends the file to a private
+  Vercel Blob store with a short-lived permission from `/api/upload`; `/api/upload/complete` checks the real file type,
+  saves the video to Sanity and deletes the temporary copy.
 - **Headless CMS.** Sanity Studio lives in `backend-hilarityhq/`, with schemas for users, posts and comments.
 - **State.** Redux Toolkit with `redux-persist`, so the signed-in user survives a page reload.
 - **UI.** Material UI 5 with a custom theme: topic links in the sidebar, profile pages and video detail pages.
@@ -29,13 +30,8 @@ npm install
 npm run dev
 ```
 
-Create a `.env.local` file with your own values (never commit it):
-
-```
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
-NEXT_PUBLIC_GOOGLE_API_TOKEN=your-google-oauth-client-id
-NEXT_PUBLIC_SANITY_TOKEN=your-sanity-api-token
-```
+Copy `.env.example` to `.env.local` and fill in your own values (never commit it). The secrets stay on the server:
+never give them a `NEXT_PUBLIC_` name, because Next.js copies those into the browser bundle.
 
 Sanity Studio: `cd backend-hilarityhq && npm install && npm run dev`.
 

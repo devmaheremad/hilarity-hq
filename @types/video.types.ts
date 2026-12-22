@@ -28,6 +28,10 @@ export type VideoTypes = {
 	}[];
 	userId: string;
 };
+export type UploadedVideo = {
+	_id: string;
+	url: string;
+};
 export type HomeProps = {
 	videos: VideoTypes[];
 };

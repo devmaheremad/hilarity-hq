@@ -2,11 +2,17 @@ import { Box, Stack, Typography } from "@mui/material";
 import HeadingWithSub from "../HeadingWithSub";
 import WaitingToUpload from "../WaitingToUpload";
 import { useAppSelector } from "@/store/hook";
-import { ShowVideoWithDeleteOption, VideoInputFile, WrongTypeVideo } from "..";
+import {
+	ShowVideoWithDeleteOption,
+	UploadErrorMessage,
+	VideoInputFile,
+	WrongTypeVideo,
+} from "..";
 const VideoUploader = () => {
 	const isLoading = useAppSelector((state) => state.uploader.isLoading);
 	const videoAsset = useAppSelector((state) => state.uploader.videoAsset);
 	const wrongType = useAppSelector((state) => state.uploader.wrongType);
+	const uploadError = useAppSelector((state) => state.uploader.uploadError);
 
 	return (
 		<Box flexShrink={0} width={{ md: "380px" }} mx={"auto"}>
@@ -60,6 +66,7 @@ const VideoUploader = () => {
 				)}
 			</Stack>
 			{wrongType && <WrongTypeVideo />}
+			{uploadError && <UploadErrorMessage />}
 		</Box>
 	);
 };
