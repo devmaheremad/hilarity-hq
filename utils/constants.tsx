@@ -5,8 +5,9 @@ import FastfoodOutlinedIcon from "@mui/icons-material/FastfoodOutlined";
 import FaceRetouchingNaturalOutlinedIcon from "@mui/icons-material/FaceRetouchingNaturalOutlined";
 import PetsOutlinedIcon from "@mui/icons-material/PetsOutlined";
 import SurfingOutlinedIcon from "@mui/icons-material/SurfingOutlined";
+import { Topic } from "./topics";
 
-export const popularTopics = [
+export const popularTopics: { name: Topic; icon: JSX.Element }[] = [
 	{
 		name: "coding",
 		icon: <CodeOutlinedIcon />,
